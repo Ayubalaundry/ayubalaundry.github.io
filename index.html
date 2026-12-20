@@ -715,7 +715,7 @@ applyLang();
    sh=max(sh,.7*smoothstep(1.2,.3,length((Pp-w1)/vec2(26.*scl+1.,5.*scl+1.))));
    sh=max(sh,.7*smoothstep(1.2,.3,length((Pp-w2)/vec2(26.*scl+1.,5.*scl+1.))));c.rgb*=1.-sh;
    vec4 acc=vec4(0.);for(int i=0;i<5;i++){float o=(float(i)-2.)*bl*scl;vec2 L=(Pp+vec2(o,0.)-B)/scl+A;vec2 q=(L-vec2(563.,164.))/vec2(337.,175.);
-    if(q.x>=0.&&q.x<=1.&&q.y>=0.&&q.y<=1.)acc+=texture2D(tB,q);}acc/=5.;c.rgb=mix(c.rgb,acc.rgb/max(acc.a,.001),acc.a);
+    if(q.x>=0.&&q.x<=1.&&q.y>=0.&&q.y<=1.)acc+=texture2D(tB,q);}acc/=5.;c.rgb=c.rgb*(1.-acc.a)+acc.rgb;
   }else{ /* washing machine 1671x941 space; drum window spins */
    vec2 Pp=u*sz;vec2 C=vec2(1240.,592.);vec2 r=Pp-C;float L=length(r);float R=203.;
    if(L<R){float a0=pr*9.42*(1.+.08*(1.-L/R));float sp=min(bl,10.)*.004;vec4 acc=vec4(0.);for(int i=0;i<16;i++){float a=a0-float(i)*sp;float cs=cos(a),sn=sin(a);vec2 q=C+vec2(cs*r.x-sn*r.y,sn*r.x+cs*r.y);acc+=texture2D(tI,q/sz);}
@@ -729,7 +729,7 @@ applyLang();
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
   const U=n=>gl.getUniformLocation(pg,n);const o={gl,cv,kind,ready:0,need:bus?3:2,U:{off:U('off'),sz:U('sz'),pr:U('pr'),f:U('f'),k:U('k'),bl:U('bl')}};
   gl.uniform2f(o.U.sz,size[0],size[1]);gl.uniform1f(o.U.f,focus);gl.uniform1f(o.U.k,kind);
-  const tex=(url,unit,name)=>{const t=gl.createTexture();const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}catch(e){o.ready=-99;return}
+  const tex=(url,unit,name)=>{const t=gl.createTexture();const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,unit===2);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}catch(e){o.ready=-99;return}
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.useProgram(pg);gl.uniform1i(U(name),unit);o.ready++;dirty=true};im.src=url};
   tex(src,0,'tI');tex(dsrc,1,'tD');if(bus)tex(bus,2,'tB');else{gl.activeTexture(gl.TEXTURE2);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(U('tB'),2)}
