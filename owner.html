@@ -658,7 +658,7 @@ applyLang();
    LS.del('al_pending');ME=p;LS.set('al_user',p.key);renderHello();if(!p.name||!p.phone||!p.addr)showMe(true)})}
  else fa.onAuthStateChanged(u=>{if(u)startOwner();else{ownerOn=false;login()}});
  const lt=setTimeout(()=>{if(!ITEMS.length)$('#grid').innerHTML='<div class="mute">Prices could not load. Check your internet and refresh.</div>'},10000);
- DB.watchItems(m=>{clearTimeout(lt);loaded=true;ITEMS=m;renderGrid();renderBar();if(view==='bag')showBag();if(ownerOn&&otab==='items'&&!$('#itF'))renderOwner()});
+ DB.watchItems(m=>{clearTimeout(lt);loaded=true;if(m.length&&!m.some(x=>x.id==='skirt')){const so={};START.forEach(x=>so[x.id]=x.sort);m=[...m.map(x=>so[x.id]!=null?{...x,sort:so[x.id]}:x),START.find(x=>x.id==='skirt')].sort((a,b)=>(a.sort??99)-(b.sort??99))}ITEMS=m;renderGrid();renderBar();if(view==='bag')showBag();if(ownerOn&&otab==='items'&&!$('#itF'))renderOwner()});
  DB.watchSettings(s=>{SET=s;const p=$('#openPill');p.textContent=t(s.open?'open':'closed');p.className='pill '+(s.open?'open':'closed');$('#pricesD').textContent=t('prices_d',{h:s.hours||24});
   const wa=String(s.wa||'').replace(/\D/g,'').replace(/^0/,'234');const n=$('#navWa');if(wa){n.href='https://wa.me/'+wa;n.classList.remove('hide')}else n.classList.add('hide');
   $('#ftWa').innerHTML=wa?`<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(t('wa',{n:s.wa}))}</a>`:'';renderGrid();renderBar()});
