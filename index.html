@@ -37,9 +37,11 @@ label.f{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}textarea.
 /* hero scene: rounded top, bottom melts into the price list */
 .scene{position:relative;height:calc(var(--sh,62vw) + var(--run,62vw));margin:0 0 calc(var(--run,62vw) * -1)}
 .scene-st{position:sticky;top:var(--hdr,64px)}.scene-pad{padding:0 max(4vw,16px);max-width:1100px;margin:0 auto}
-.scene-fr{position:relative;height:min(calc((min(100vw,1100px) - 2 * max(4vw,16px)) / 1.776),calc(100svh - var(--hdr,64px) - var(--ih,150px) - 70px));min-height:200px;border-radius:24px 24px 0 0;overflow:hidden;background:var(--bg);touch-action:pan-y;transform:perspective(900px) rotateX(calc(var(--hx,0) * 1deg)) rotateY(calc(var(--hy,0) * 1deg));will-change:transform;backface-visibility:hidden}
+.scene-fr{position:relative;height:min(calc((min(100vw,1100px) - 2 * max(4vw,16px)) / 1.776),calc(100svh - var(--hdr,64px) - var(--ih,150px) - 70px));min-height:200px;border-radius:24px 24px 0 0;overflow:hidden;background:var(--bg);touch-action:pan-y;}
 .scene-fr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg))}
-.scene-in{position:absolute;inset:0}
+.slides{position:absolute;inset:0}.slide{position:absolute;inset:0;transform:translateX(100%);transition:transform .9s cubic-bezier(.65,0,.35,1);will-change:transform}.slide.on{transform:none}.slide.out{transform:translateX(-100%)}.slide.snap{transition:none}
+.slide img,.slide canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.slide canvas{opacity:0}.slide canvas.on{opacity:1}
+.dots{position:absolute;left:0;right:0;top:10px;display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none}.dots{gap:5px}.dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.35);transition:width .3s,background .3s}.dots i.on{width:18px;background:#fff}
 .scene-in img,.scene-in canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scene-in canvas{opacity:0}.scene-in canvas.on{opacity:1}
 
@@ -127,7 +129,10 @@ footer.ft{background:var(--soft);color:var(--mute);border-top:1px solid var(--li
 <div id="cust">
 <header class="top"><button class="logo" id="logo" aria-label="Ayuba Laundry Services"><i>A</i><span>Ayuba Laundry</span></button><span class="sp"></span><span class="pill" id="openPill">…</span>
 <button class="acc" id="accBtn" aria-label="Account and settings"><span class="av" id="accAv"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>
-<section class="scene" id="scene" aria-label="Laundry in Kaduna"><div class="scene-st" id="sceneSt"><section class="intro"><div class="hi hide" id="hello"></div><h1 data-t="hero_t"></h1><p class="sub" data-t="hero_s"></p></section><div class="scene-pad"><div class="scene-fr" id="sceneFr"><div class="scene-in"><img src="img/kaduna-800.webp" srcset="img/kaduna-800.webp 800w, img/kaduna-1400.webp 1400w" sizes="(max-width:900px) 100vw, 1100px" alt="Laundry in Kaduna" fetchpriority="high"><canvas id="sceneCv" width="960" height="540"></canvas></div></div></div></div></section>
+<section class="scene" id="scene" aria-label="Laundry in Kaduna"><div class="scene-st" id="sceneSt"><section class="intro"><div class="hi hide" id="hello"></div><h1 data-t="hero_t"></h1><p class="sub" data-t="hero_s"></p></section><div class="scene-pad"><div class="scene-fr" id="sceneFr"><div class="slides">
+<div class="slide on" data-k="0"><img src="img/kaduna-800.webp" srcset="img/kaduna-800.webp 800w, img/kaduna-1400.webp 1400w" sizes="(max-width:900px) 100vw, 1100px" alt="Laundry in Kaduna" fetchpriority="high"><canvas></canvas></div>
+<div class="slide" data-k="1"><img src="img/hero/washer.webp" alt="Cleaned within 24 hours" loading="lazy"><canvas></canvas></div>
+</div><div class="dots" aria-hidden="true"><i class="on"></i><i></i></div></div></div></div></section>
 <h2 class="sth hide" data-t="steps_h"></h2>
 <div class="how hide"><div><i>1</i><b data-t="s1t"></b><span data-t="s1d"></span></div><div><i>2</i><b data-t="s2t"></b><span data-t="s2d"></span></div><div><i>3</i><b data-t="s3t"></b><span data-t="s3d"></span></div><div><i>4</i><b data-t="s4t"></b><span data-t="s4d"></span></div></div>
 <main class="list" id="prices"><h2 data-t="prices"></h2><p id="pricesD"></p><div class="grid" id="grid"></div></main>
@@ -681,27 +686,72 @@ applyLang();
  addEventListener('pointermove',e=>{if(live||e.pointerType!=='mouse')return;tx=clamp(-(e.clientY/innerHeight-.5)*M*1.4);ty=clamp((e.clientX/innerWidth-.5)*M*1.4);go()},{passive:true});
  document.addEventListener('mouseleave',()=>{if(!live){tx=ty=0;go()}})})();
 </script>
-<script>/* hero scene: scroll moves the bus while the price list rises and covers it; gentle tilt by phone, finger or mouse */
-(()=>{const sc=document.getElementById('scene'),fr=document.getElementById('sceneFr'),cv=document.getElementById('sceneCv');if(!sc)return;
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,R=document.documentElement.style;const FR=40,imgs=[];let last=-1,tick=false,H=0,RU=0;const ctx=cv.getContext('2d');
- function draw(k){const im=imgs[k];if(!im||!im.complete||!im.naturalWidth||k===last)return;last=k;ctx.drawImage(im,0,0,cv.width,cv.height);cv.classList.add('on')}
- const loadAll=()=>{if(reduce)return;for(let i=0;i<FR;i++){const im=new Image();im.decoding='async';im.onload=()=>{if(i===0)draw(0);upd()};im.src='img/scene/f'+String(i).padStart(3,'0')+'.webp';imgs.push(im)}};
- if(document.readyState==='complete')setTimeout(loadAll,150);else addEventListener('load',()=>setTimeout(loadAll,150));
+<script>/* hero: two live 3D pictures. Phone tilt / finger / mouse slides the background behind the subject (depth parallax);
+   scroll drives the bus (picture 1) and the drum spin (picture 2) while the price list covers them; pictures change by themselves */
+(()=>{const sc=document.getElementById('scene'),fr=document.getElementById('sceneFr');if(!sc||(typeof MODE!=='undefined'&&MODE==='owner'))return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let tick=false,H=0,RU=0,P=0,PV=0,vel=0,dirty=true;
  const st=document.getElementById('sceneSt'),hd=document.querySelector('header.top');
- function setH(){const hh=hd?Math.round(hd.getBoundingClientRect().height):64;sc.style.setProperty('--hdr',hh+'px');const it=st.querySelector('.intro');document.documentElement.style.setProperty('--hdr',hh+'px');document.documentElement.style.setProperty('--ih',(it?it.offsetHeight:150)+'px');H=st.offsetHeight;RU=H+70;sc.style.setProperty('--sh',H+'px');sc.style.setProperty('--run',RU+'px')}
- function upd(){tick=false;if(reduce||!imgs.length)return;const top=parseFloat(getComputedStyle(st).top)||64,y=Math.max(0,top-sc.getBoundingClientRect().top);
-  const p=Math.min(1,y/Math.max(1,RU));let k=Math.round(p*(FR-1));while(k>0&&!(imgs[k]&&imgs[k].complete))k--;draw(k)}
- addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',()=>{setH();upd()});setH();
- if(document.readyState!=='complete')addEventListener('load',setH);
- /* tilt: small. phone motion + finger drag + mouse hover */
- if(reduce)return;let px=0,py=0,cx=0,cy=0,run=false;const MAX=12;
- const cs=getComputedStyle(document.documentElement);
- const loop=()=>{const dx=parseFloat(cs.getPropertyValue('--rx'))||0,dy=parseFloat(cs.getPropertyValue('--ry'))||0;
-  const tx=Math.max(-MAX,Math.min(MAX,dx*.6+px)),ty=Math.max(-MAX,Math.min(MAX,dy*.6+py));cx+=(tx-cx)*.1;cy+=(ty-cy)*.1;
-  fr.style.setProperty('--hx',cx.toFixed(2));fr.style.setProperty('--hy',cy.toFixed(2));requestAnimationFrame(loop)};requestAnimationFrame(loop);
- const at=(x,y)=>{const r=fr.getBoundingClientRect();py=((x-r.left)/r.width-.5)*2*10;px=-((y-r.top)/r.height-.5)*2*10};
+ function setH(){const hh=hd?Math.round(hd.getBoundingClientRect().height):64;sc.style.setProperty('--hdr',hh+'px');const it=st.querySelector('.intro');document.documentElement.style.setProperty('--hdr',hh+'px');document.documentElement.style.setProperty('--ih',(it?it.offsetHeight:150)+'px');H=st.offsetHeight;RU=H+70;sc.style.setProperty('--sh',H+'px');sc.style.setProperty('--run',RU+'px');sizeAll()}
+ function upd(){tick=false;const top=parseFloat(getComputedStyle(st).top)||64,y=Math.max(0,top-sc.getBoundingClientRect().top);P=Math.min(1,y/Math.max(1,RU));dirty=true}
+ addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',()=>{setH();upd()});
+ /* ---------- slideshow ---------- */
+ const slides=[...fr.querySelectorAll('.slide')],dots=[...fr.querySelectorAll('.dots i')];let cur=0;
+ function next(){if(document.hidden)return;const a=slides[cur],n=(cur+1)%slides.length,b=slides[n];
+  b.classList.add('snap');b.classList.remove('out','on');void b.offsetWidth;b.classList.remove('snap');
+  a.classList.remove('on');a.classList.add('out');b.classList.add('on');dots.forEach((d,i)=>d.classList.toggle('on',i===n));cur=n;dirty=true;
+  setTimeout(()=>{a.classList.add('snap');a.classList.remove('out');void a.offsetWidth;a.classList.remove('snap')},950)}
+ if(!reduce&&!window.__heroNoAuto)setInterval(next,5000);
+ fr._show=n=>{slides.forEach((x,i)=>{x.classList.add('snap');x.classList.toggle('on',i===n);x.classList.remove('out')});dots.forEach((d,i)=>d.classList.toggle('on',i===n));cur=n;dirty=true};
+ /* ---------- WebGL renderer ---------- */
+ const VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
+ const FS=`precision highp float;varying vec2 v;uniform sampler2D tI,tD,tB;uniform vec2 off,sz;uniform float pr,f,k,bl,ar;
+ void main(){vec2 u=(v-.5)/1.07+.5;float d=texture2D(tD,u).r;u=u+off*(f-d);d=texture2D(tD,u).r;u=(v-.5)/1.07+.5+off*(f-d);
+  vec4 c=texture2D(tI,u);
+  if(k<.5){ /* bus picture, 960x540 space */
+   float s=.6*pr,scl=1.-s;vec2 A=vec2(731.5,338.),V=vec2(150.,226.);vec2 B=A+(V-A)*s;float dB=texture2D(tD,B/sz).r;
+   vec2 Pp=((v-.5)/1.07+.5)*sz+off*(f-dB)*sz;
+   vec2 w1=B+(vec2(609.,335.)-A)*scl,w2=B+(vec2(819.,326.)-A)*scl,wm=(w1+w2)*.5;float sh=0.;
+   sh=max(sh,.5*smoothstep(1.3,.4,length((Pp-wm)/vec2(125.*scl,8.*scl+1.))));
+   sh=max(sh,.7*smoothstep(1.2,.3,length((Pp-w1)/vec2(26.*scl+1.,5.*scl+1.))));
+   sh=max(sh,.7*smoothstep(1.2,.3,length((Pp-w2)/vec2(26.*scl+1.,5.*scl+1.))));c.rgb*=1.-sh;
+   vec4 acc=vec4(0.);for(int i=0;i<5;i++){float o=(float(i)-2.)*bl*scl;vec2 L=(Pp+vec2(o,0.)-B)/scl+A;vec2 q=(L-vec2(563.,164.))/vec2(337.,175.);
+    if(q.x>=0.&&q.x<=1.&&q.y>=0.&&q.y<=1.)acc+=texture2D(tB,q);}acc/=5.;c.rgb=mix(c.rgb,acc.rgb/max(acc.a,.001),acc.a);
+  }else{ /* washing machine 1671x941 space; drum window spins */
+   vec2 Pp=u*sz;vec2 C=vec2(1240.,592.);vec2 r=Pp-C;float L=length(r);float R=203.;
+   if(L<R){float a0=pr*9.42*(1.+.08*(1.-L/R));float sp=min(bl,10.)*.004;vec4 acc=vec4(0.);for(int i=0;i<16;i++){float a=a0-float(i)*sp;float cs=cos(a),sn=sin(a);vec2 q=C+vec2(cs*r.x-sn*r.y,sn*r.x+cs*r.y);acc+=texture2D(tI,q/sz);}
+    acc/=16.;float lum=dot(c.rgb,vec3(.299,.587,.114)),sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));float hl=smoothstep(.72,.92,lum)*(1.-smoothstep(.08,.25,sat))*.75;
+    float m=smoothstep(R,R-14.,L);c=mix(c,mix(acc,c,hl),m);}
+  }
+  gl_FragColor=vec4(c.rgb,1.);}`;
+ function mk(cv,src,dsrc,bus,kind,size,focus){const gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false});if(!gl)return null;
+  const sh=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);gl.useProgram(pg);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(pg,n);const o={gl,cv,kind,ready:0,need:bus?3:2,U:{off:U('off'),sz:U('sz'),pr:U('pr'),f:U('f'),k:U('k'),bl:U('bl')}};
+  gl.uniform2f(o.U.sz,size[0],size[1]);gl.uniform1f(o.U.f,focus);gl.uniform1f(o.U.k,kind);
+  const tex=(url,unit,name)=>{const t=gl.createTexture();const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}catch(e){o.ready=-99;return}
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.useProgram(pg);gl.uniform1i(U(name),unit);o.ready++;dirty=true};im.src=url};
+  tex(src,0,'tI');tex(dsrc,1,'tD');if(bus)tex(bus,2,'tB');else{gl.activeTexture(gl.TEXTURE2);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.uniform1i(U('tB'),2)}
+  return o}
+ const R=[];function sizeAll(){const dpr=Math.min(2,devicePixelRatio||1),w=fr.clientWidth,h=fr.clientHeight;R.forEach(o=>{o.cv.width=Math.round(w*dpr);o.cv.height=Math.round(h*dpr);o.ar=w/h});dirty=true}
+ function start(){try{const c=slides.map(s=>s.querySelector('canvas'));
+   const a=mk(c[0],'img/hero/kaduna.webp','img/hero/kaduna-d.webp','img/hero/bus.webp',0,[960,540],.7);if(a)R.push(a);
+   const b=mk(c[1],'img/hero/washer.webp','img/hero/washer-d.webp',null,1,[1671,941],.93);if(b)R.push(b)}catch(e){console.warn('3D off',e)}
+  sizeAll();upd();requestAnimationFrame(loop)}
+ /* tilt input: phone motion (--rx/--ry from the global tilt script), finger drag, mouse */
+ let px=0,py=0,cx=0,cy=0;const cs=getComputedStyle(document.documentElement);
+ function loop(){const dx=parseFloat(cs.getPropertyValue('--rx'))||0,dy=parseFloat(cs.getPropertyValue('--ry'))||0;
+  const tx=Math.max(-1,Math.min(1,(dx*.6+px)/12)),ty=Math.max(-1,Math.min(1,(dy*.6+py)/12));const ox=cx,oy=cy;cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;
+  vel=vel*.85+Math.abs(P-PV)*60*.15;PV=P;if(Math.abs(cx-ox)+Math.abs(cy-oy)>1e-4||vel>.002)dirty=true;
+  if(dirty){dirty=false;const ar=fr.clientWidth/Math.max(1,fr.clientHeight);
+   R.forEach((o,i)=>{if(o.ready<o.need)return;const s=slides[i];if(!s.classList.contains('on')&&!s.classList.contains('out'))return;
+    const gl=o.gl;gl.viewport(0,0,o.cv.width,o.cv.height);gl.uniform2f(o.U.off,-cy*.03,cx*.03*ar/1.78);gl.uniform1f(o.U.pr,P);gl.uniform1f(o.U.bl,Math.min(10.,vel*40.));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);o.cv.classList.add('on')})}
+  requestAnimationFrame(loop)}
+ const at=(x,y)=>{const r=fr.getBoundingClientRect();py=((x-r.left)/r.width-.5)*2*12;px=-((y-r.top)/r.height-.5)*2*12};
  fr.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')at(e.clientX,e.clientY)});fr.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){px=py=0}});
  fr.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)at(t.clientX,t.clientY)},{passive:true});fr.addEventListener('touchend',()=>{px=py=0},{passive:true});
+ setH();if(document.readyState!=='complete')addEventListener('load',setH);if(!reduce)start();
 })();
 </script>
 
