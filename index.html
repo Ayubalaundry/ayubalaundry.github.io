@@ -573,15 +573,25 @@ if(matchMedia('(hover: hover) and (pointer: fine)').matches){let last=0;const ti
 
 /* ---- fun: swing on tap, fly into basket on add ---- */
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lbT=null;
+let lbT=null;const CUTS={};const preCuts=()=>{if(typeof MODE!=='undefined'&&MODE==='owner')return;NEWPH.forEach(id=>{if(!CUTS[id]){const i=new Image();i.decoding='async';i.src='img/cut/'+id+'.webp';CUTS[id]=i}})};
+if(document.readyState==='complete')setTimeout(preCuts,300);else addEventListener('load',()=>setTimeout(preCuts,300));
 function swingEl(el){if(!el||reduce())return;const id=el.dataset&&el.dataset.id;if(id&&window.__clothKick){setTimeout(()=>window.__clothKick(id),0);if(NEWPH.includes(id))return}el.classList.remove('swing');void el.offsetWidth;el.classList.add('swing')}
 function flyToBasket(fromEl){if(!fromEl||reduce())return;const r=fromEl.getBoundingClientRect();if(!r.width)return;
  const back=$('#lbImg'),front=back;[back,front].forEach(b=>b.classList.add('show'));clearTimeout(lbT);
  const tx=front.offsetLeft+front.offsetWidth/2,ty=front.offsetTop+front.offsetHeight*.58;
- const f=document.createElement('div');f.className='flyer';const cid=fromEl.dataset&&fromEl.dataset.id;if(cid&&NEWPH.includes(cid)){f.classList.add('cut');f.innerHTML=`<img src="img/cut/${cid}.webp" alt="">`}else f.innerHTML=fromEl.innerHTML;Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(f);
- const dx=tx-(r.left+r.width/2),dy=ty-(r.top+r.height/2),lift=Math.min(160,Math.abs(dy)*.35+60);
- const a=f.animate([{transform:'translate(0,0) scale(1) rotate(0deg)'},{transform:`translate(${dx*.45}px,${dy*.45-lift}px) scale(.85) rotate(-14deg) skewX(9deg)`,offset:.45},{transform:`translate(${dx}px,${dy-70}px) scale(.4) rotate(6deg) skewX(-7deg)`,offset:.75},{transform:`translate(${dx}px,${dy}px) scale(.34) rotate(0deg)`}],{duration:820,easing:'cubic-bezier(.45,0,.4,1)'});
- a.onfinish=()=>{f.remove();[back,front].forEach(b=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')});const bc=$('#bagCount');bc.classList.remove('pop');void bc.offsetWidth;bc.classList.add('pop');
+ const f=document.createElement('div');f.className='flyer';const cid=fromEl.dataset&&fromEl.dataset.id;if(cid&&NEWPH.includes(cid)&&CUTS[cid]&&CUTS[cid].complete&&CUTS[cid].naturalWidth){f.classList.add('cut');f.innerHTML=`<img src="img/cut/${cid}.webp" alt="">`}else f.innerHTML=fromEl.innerHTML;Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(f);
+ /* flight: arc up, come down over the basket opening (cloth in FRONT of the basket so you see it arrive),
+    then drop inside (cloth goes BEHIND the basket wall) — the basket bounces at that exact moment */
+ const D=900,oy=front.offsetTop+front.offsetHeight*.2,dx=tx-(r.left+r.width/2),dyO=oy-(r.top+r.height/2)-r.height*.3,dy=ty-(r.top+r.height/2),lift=dyO>0?Math.min(55,30+dyO*.08):Math.min(150,Math.abs(dyO)*.3+70);
+ f.style.zIndex=38;
+ const a=f.animate([
+  {transform:'translate(0,0) scale(1) rotate(0deg)',easing:'cubic-bezier(.3,.6,.4,1)'},
+  {transform:`translate(${dx*.5}px,${Math.min(0,dyO)*.5-lift}px) scale(.85) rotate(-12deg) skewX(8deg)`,offset:.42,easing:'cubic-bezier(.5,0,.7,.6)'},
+  {transform:`translate(${dx}px,${dyO}px) scale(.62) rotate(5deg) skewX(-6deg)`,offset:.8,easing:'cubic-bezier(.55,0,1,.5)'},
+  {transform:`translate(${dx}px,${dy}px) scale(.55) rotate(0deg) skewX(0deg)`}],{duration:D,easing:'linear',fill:'forwards'});
+ let hit=false;const land=()=>{if(hit)return;hit=true;[back,front].forEach(b=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')});const bc=$('#bagCount');bc.classList.remove('pop');void bc.offsetWidth;bc.classList.add('pop')};
+ const watch=()=>{if(!f.isConnected)return;const ct=a.currentTime||0;if(ct>=D*.8&&f.style.zIndex!=='34')f.style.zIndex=34;if(ct>=D*.84){land();return}requestAnimationFrame(watch)};requestAnimationFrame(watch);
+ a.onfinish=()=>{f.remove();land();
   lbT=setTimeout(()=>[back,front].forEach(b=>b.classList.remove('show','bump')),1300)}}
 
 document.addEventListener('change',async e=>{if(e.target.id==='fd'){setDay(e.target.value);return}if(e.target.id==='fs'){form.slot=e.target.value;zoneInfo();return}if(e.target.id==='fz'){setArea(e.target.value);return}if(e.target.id!=='rf')return;const f=e.target.files[0];if(!f)return;try{receipt=await shrink(f);const p=$('#rPrev');p.src=receipt;p.classList.remove('hide');$('#send').disabled=false;$('#pErr').textContent=''}catch{$('#pErr').textContent=t('err_pic')}});
