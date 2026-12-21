@@ -54,11 +54,11 @@ label.f{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}textarea.
 
 
 <style id="shinecss">/* total & account boxes: no tilt/shake; instead a metal-like reflection sweeps across every 3.5 s from a new angle */
-.card.saved{position:relative;overflow:hidden}.card.acct,.card.sum{transform:none!important;will-change:auto}.card.acct::after,.card.sum::after{display:none!important}
+.card.saved{position:relative;overflow:hidden}html:not(.dark) .card.sum,html:not(.dark) .card.acct,html:not(.dark) .card.saved{background:linear-gradient(160deg,#eef1f5 0%,#e2e7ee 45%,#edf0f4 70%,#e4e8ef 100%);border-color:#d9dee6}.card.acct,.card.sum{transform:none!important;will-change:auto}.card.acct::after,.card.sum::after{display:none!important}
 .card.acct>*,.card.sum>*,.card.saved>*{position:relative;z-index:1}
 .shine{position:absolute!important;left:50%;top:50%;width:var(--sw);height:220px;margin:-110px 0 0 calc(var(--sw) / -2);pointer-events:none;z-index:0!important;opacity:0;filter:blur(6px);
  background:radial-gradient(ellipse 34% 30% at 38% 52%,rgba(255,255,255,.17),rgba(255,255,255,.06) 55%,transparent 75%),radial-gradient(ellipse 30% 22% at 64% 44%,rgba(255,255,255,.12),transparent 72%),radial-gradient(ellipse 60% 18% at 50% 50%,rgba(255,255,255,.06),transparent 80%)}
-html:not(.dark) .shine{filter:blur(3px);background:radial-gradient(ellipse 22% 20% at 40% 50%,#fff,rgba(255,255,255,.9) 45%,transparent 72%),radial-gradient(ellipse 18% 14% at 63% 45%,#fff,transparent 70%),radial-gradient(ellipse 48% 40% at 50% 50%,rgba(80,110,170,.48),rgba(80,110,170,.2) 55%,transparent 80%)}
+html:not(.dark) .shine{filter:blur(2.5px);background:radial-gradient(ellipse 46% 9% at 50% 47%,#fff,rgba(255,255,255,.95) 35%,rgba(255,255,255,0) 72%),radial-gradient(ellipse 34% 5% at 54% 60%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(ellipse 52% 26% at 50% 50%,rgba(255,255,255,.75),rgba(255,255,255,0) 75%),radial-gradient(ellipse 60% 34% at 50% 50%,rgba(140,160,190,.10),transparent 80%)}
 </style>
 </head>
 <body>
