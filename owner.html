@@ -56,9 +56,9 @@ label.f{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}textarea.
 <style id="shinecss">/* total & account boxes: no tilt/shake; instead a metal-like reflection sweeps across every 3.5 s from a new angle */
 .card.acct,.card.sum{transform:none!important;will-change:auto}.card.acct::after,.card.sum::after{display:none!important}
 .card.acct>*,.card.sum>*{position:relative;z-index:1}
-.shine{position:absolute!important;left:50%;top:50%;width:var(--sw);height:150px;margin:-75px 0 0 calc(var(--sw) / -2);pointer-events:none;z-index:0!important;
- background:linear-gradient(180deg,transparent 0%,rgba(255,255,255,.03) 28%,rgba(255,255,255,.13) 45%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.13) 55%,rgba(255,255,255,.03) 72%,transparent 100%);opacity:0}
-html:not(.dark) .shine{background:linear-gradient(180deg,transparent 0%,rgba(30,50,90,.03) 22%,rgba(255,255,255,.6) 44%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.6) 56%,rgba(30,50,90,.03) 78%,transparent 100%)}
+.shine{position:absolute!important;left:50%;top:50%;width:var(--sw);height:220px;margin:-110px 0 0 calc(var(--sw) / -2);pointer-events:none;z-index:0!important;opacity:0;filter:blur(6px);
+ background:radial-gradient(ellipse 34% 30% at 38% 52%,rgba(255,255,255,.17),rgba(255,255,255,.06) 55%,transparent 75%),radial-gradient(ellipse 30% 22% at 64% 44%,rgba(255,255,255,.12),transparent 72%),radial-gradient(ellipse 60% 18% at 50% 50%,rgba(255,255,255,.06),transparent 80%)}
+html:not(.dark) .shine{background:radial-gradient(ellipse 34% 30% at 38% 52%,rgba(255,255,255,.75),rgba(255,255,255,.25) 55%,transparent 75%),radial-gradient(ellipse 30% 22% at 64% 44%,rgba(255,255,255,.55),transparent 72%),radial-gradient(ellipse 60% 18% at 50% 50%,rgba(255,255,255,.3),transparent 80%)}
 </style>
 </head>
 <body>
@@ -825,15 +825,15 @@ applyLang();
  setInterval(()=>{if(!run){inputs();}},120);
 })();
 </script>
-<script>/* reflection sweep on the total/account boxes: every 6.5 s, lasts 3.2 s, each time from an unpredictable angle */
+<script>/* reflection sweep on the total/account boxes: every 10 s, lasts 5 s, soft curved glow, each time from an unpredictable angle */
 (()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let last=null;
  function sweep(){if(document.hidden)return;const cards=[...document.querySelectorAll('.card.sum,.card.acct')].filter(c=>c.offsetParent!==null&&c.getBoundingClientRect().bottom>0&&c.getBoundingClientRect().top<innerHeight);if(!cards.length)return;
   let a;do{a=Math.random()*360}while(last!=null&&Math.abs(((a-last+540)%360)-180)<55);last=a;
   for(const c of cards){const w=c.offsetWidth,h=c.offsetHeight,d=Math.hypot(w,h);const el=document.createElement('i');el.className='shine';el.style.setProperty('--sw',(d*1.6)+'px');c.appendChild(el);
-   const rad=a*Math.PI/180,D=(w*Math.abs(Math.sin(rad))+h*Math.abs(Math.cos(rad)))/2+60,R=`translate(0,0) rotate(${a}deg)`;
-   const an=el.animate([{transform:R+` translateY(${-D}px)`,opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.75},{transform:R+` translateY(${D}px)`,opacity:0}],{duration:3200,easing:'cubic-bezier(.4,0,.6,1)'});
+   const rad=a*Math.PI/180,D=(w*Math.abs(Math.sin(rad))+h*Math.abs(Math.cos(rad)))/2+120,sk=(Math.random()<.5?-1:1)*(8+Math.random()*10),R=`rotate(${a}deg)`;
+   const an=el.animate([{transform:R+` translateY(${-D}px) rotate(${-sk}deg) scale(.9,1)`,opacity:0},{opacity:1,offset:.3},{transform:R+` translateY(0px) rotate(0deg) scale(1.08,1.1)`,offset:.5},{opacity:1,offset:.7},{transform:R+` translateY(${D}px) rotate(${sk}deg) scale(.9,1)`,opacity:0}],{duration:5000,easing:'cubic-bezier(.4,0,.6,1)'});
    an.onfinish=()=>el.remove()}}
- setTimeout(sweep,1500);setInterval(sweep,6500)})();
+ setTimeout(sweep,1500);setInterval(sweep,10000)})();
 </script>
 </body>
 </html>
