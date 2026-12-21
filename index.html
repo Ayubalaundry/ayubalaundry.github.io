@@ -7,7 +7,7 @@
 <title>Ayuba Laundry Services</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script>try{const m=localStorage.getItem('al_mode')||'system';if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}</script>
+<script>try{let v=null;try{v=JSON.parse(localStorage.getItem('al_mode_v'))}catch{}const m=v||'light';if(m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}</script>
 
 <style>
 /* VOICE: calm, mature checkout — like a fintech app: white, black text, dark-blue actions, light-blue highlights
@@ -58,7 +58,7 @@ label.f{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}textarea.
 .card.acct>*,.card.sum>*,.card.saved>*{position:relative;z-index:1}
 .shine{position:absolute!important;left:50%;top:50%;width:var(--sw);height:220px;margin:-110px 0 0 calc(var(--sw) / -2);pointer-events:none;z-index:0!important;opacity:0;filter:blur(6px);
  background:radial-gradient(ellipse 34% 30% at 38% 52%,rgba(255,255,255,.17),rgba(255,255,255,.06) 55%,transparent 75%),radial-gradient(ellipse 30% 22% at 64% 44%,rgba(255,255,255,.12),transparent 72%),radial-gradient(ellipse 60% 18% at 50% 50%,rgba(255,255,255,.06),transparent 80%)}
-html:not(.dark) .shine{background:radial-gradient(ellipse 34% 30% at 38% 52%,rgba(255,255,255,.75),rgba(255,255,255,.25) 55%,transparent 75%),radial-gradient(ellipse 30% 22% at 64% 44%,rgba(255,255,255,.55),transparent 72%),radial-gradient(ellipse 60% 18% at 50% 50%,rgba(255,255,255,.3),transparent 80%)}
+html:not(.dark) .shine{filter:blur(4px);background:radial-gradient(ellipse 22% 20% at 40% 50%,#fff,rgba(255,255,255,.85) 45%,transparent 72%),radial-gradient(ellipse 18% 14% at 63% 45%,rgba(255,255,255,.95),transparent 70%),radial-gradient(ellipse 46% 38% at 50% 50%,rgba(95,125,180,.30),rgba(95,125,180,.12) 55%,transparent 80%)}
 </style>
 </head>
 <body>
@@ -356,7 +356,7 @@ const shrink=(file,max=900,q=.6)=>new Promise((ok,no)=>{const r=new FileReader()
 /* ---------- language & appearance ---------- */
 let lang=LS.get('al_lang','en');if(!T[lang])lang='en';
 const t=(k,v={})=>{let s=(T[lang]&&T[lang][k])||T.en[k]||k;for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
-let mode=LS.get('al_mode_v','system');const mq=matchMedia('(prefers-color-scheme: dark)');
+let mode=LS.get('al_mode_v','light');const mq=matchMedia('(prefers-color-scheme: dark)');
 const applyMode=()=>{const d=mode==='dark'||(mode==='system'&&mq.matches);document.documentElement.classList.toggle('dark',d);try{localStorage.setItem('al_mode',mode)}catch{}};
 try{mq.addEventListener('change',applyMode)}catch{}applyMode();
 function applyLang(){document.documentElement.lang=lang;const op=$('#openPill');if(op&&SET)op.textContent=t(SET.open?'open':'closed');const fw=$('#ftWa a');if(fw)fw.textContent=t('wa',{n:SET.wa});document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#pricesD').textContent=t('prices_d',{h:SET.hours||24});renderHello();renderGrid();renderBar()}
