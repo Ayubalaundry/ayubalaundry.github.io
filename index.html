@@ -825,7 +825,7 @@ applyLang();
  setInterval(()=>{if(!run){inputs();}},120);
 })();
 </script>
-<script>/* reflection sweep on the total/account boxes: every 10 s, lasts 5 s, soft curved glow, each time from an unpredictable angle */
+<script>/* reflection sweep on the total/account boxes: every 5 s, lasts 5 s, soft curved glow, each time from an unpredictable angle */
 (()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let last=null;
  function sweep(){if(document.hidden)return;const cards=[...document.querySelectorAll('.card.sum,.card.acct')].filter(c=>c.offsetParent!==null&&c.getBoundingClientRect().bottom>0&&c.getBoundingClientRect().top<innerHeight);if(!cards.length)return;
   let a;do{a=Math.random()*360}while(last!=null&&Math.abs(((a-last+540)%360)-180)<55);last=a;
@@ -833,7 +833,7 @@ applyLang();
    const rad=a*Math.PI/180,D=(w*Math.abs(Math.sin(rad))+h*Math.abs(Math.cos(rad)))/2+120,sk=(Math.random()<.5?-1:1)*(8+Math.random()*10),R=`rotate(${a}deg)`;
    const an=el.animate([{transform:R+` translateY(${-D}px) rotate(${-sk}deg) scale(.9,1)`,opacity:0},{opacity:1,offset:.3},{transform:R+` translateY(0px) rotate(0deg) scale(1.08,1.1)`,offset:.5},{opacity:1,offset:.7},{transform:R+` translateY(${D}px) rotate(${sk}deg) scale(.9,1)`,opacity:0}],{duration:5000,easing:'cubic-bezier(.4,0,.6,1)'});
    an.onfinish=()=>el.remove()}}
- setTimeout(sweep,1500);setInterval(sweep,10000)})();
+ setTimeout(sweep,1500);setInterval(sweep,5000)})();
 </script>
 </body>
 </html>
