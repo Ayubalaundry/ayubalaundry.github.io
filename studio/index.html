@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Motion 3D Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#0b0b0d;--p1:#141417;--p2:#1c1c21;--p3:#26262d;--line:#2e2e36;--ink:#f2f2f4;--mute:#9a9aa4;--red:#e10600;--red2:#ff3326;--sel:#ff6a3d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--p2);border-radius:8px;min-height:36px;padding:0 10px}
+button:hover{border-color:#4a4a55}
+button.on{background:var(--red);border-color:var(--red);color:#fff}
+button.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+input[type=number],input[type=text],select,textarea{background:var(--p3);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:16px;width:100%}
+input[type=range]{width:100%;accent-color:var(--red)}
+input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-radius:6px;background:none;padding:0}
+:focus-visible{outline:2px solid var(--red2);outline-offset:1px}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#000;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+header::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;white-space:nowrap;margin-right:6px}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--red);display:grid;place-items:center;font-style:normal;font-size:10px}
+.grp{display:flex;gap:2px;background:var(--p1);border:1px solid var(--line);border-radius:9px;padding:2px;flex:none}
+.grp button{border:0;background:none;min-width:40px}
+.grp button.on{background:var(--red)}
+header select{width:auto;font-size:14px;padding:4px 6px;min-height:36px}
+.sp{flex:1}
+main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0}
+#view{position:relative;min-height:0;overflow:hidden;touch-action:none}
+#c{display:block;width:100%;height:100%}
+#hud{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#hud span{background:rgba(0,0,0,.6);padding:3px 8px;border-radius:99px;font-size:12px;color:#ddd}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#000;border:1px solid var(--red);padding:8px 14px;border-radius:10px;display:none;max-width:90%;text-align:center;z-index:5}
+#side{background:var(--p1);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+.tabs button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);border-bottom:2px solid transparent;min-height:42px}
+.tabs button.on{color:#fff;border-bottom-color:var(--red);background:none}
+.pane{display:none;overflow-y:auto;padding:10px;flex:1;min-height:0}
+.pane.on{display:block}
+.pane h3{margin:14px 0 6px;font-size:12px;color:var(--mute);font-weight:600}
+.pane h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;align-items:center;margin:4px 0}
+.row>label{width:78px;flex:none;color:var(--mute);font-size:13px}
+.row .v3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;flex:1}
+.row .v3 input{padding:5px 4px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.btns button{flex:1 1 auto}
+.tree{list-style:none;margin:0;padding:0}
+.tree li{display:flex;align-items:center;gap:6px;padding:7px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree li:hover{background:var(--p2)}
+.tree li.sel{background:#3a1410;color:#fff}
+.tree li .eye{margin-left:auto;opacity:.6;border:0;background:none;min-height:24px;padding:0 4px}
+.tree li small{color:var(--mute)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.lib button{min-height:52px;font-size:13px;line-height:1.2;padding:4px}
+.note{color:var(--mute);font-size:12px;margin:6px 0}
+footer{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#000;border-top:1px solid var(--line);flex-wrap:wrap}
+footer .track{position:relative;flex:1 1 200px;height:36px;display:flex;align-items:center}
+footer .track input{position:relative;z-index:1}
+#ticks{position:absolute;left:8px;right:8px;top:2px;height:8px;pointer-events:none}
+#ticks i{position:absolute;width:7px;height:7px;background:#ffb000;transform:translateX(-50%) rotate(45deg);top:0}
+#time{font-variant-numeric:tabular-nums;color:var(--mute);width:84px;text-align:center}
+footer select{width:auto;max-width:150px;font-size:14px;padding:4px 6px;min-height:36px}
+footer input[type=number]{width:64px;font-size:14px;padding:5px}
+dialog{background:var(--p1);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(680px,94vw);max-height:90dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin:0 0 10px;font-size:18px}
+#sheetPrev{width:100%;border-radius:8px;background:#222;display:block}
+.views{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.views label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#menuFile{position:absolute;top:50px;left:8px;z-index:10;background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:6px;display:none;flex-direction:column;gap:4px;min-width:210px}
+#menuFile.open{display:flex}
+#menuFile button{text-align:left}
+.mobileOnly{display:none}
+@media (max-width:899px){
+  main{grid-template-columns:1fr}
+  #side{position:absolute;left:0;right:0;bottom:0;height:56%;border-left:0;border-top:2px solid var(--red);border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .2s;z-index:6}
+  #side.open{transform:none}
+  .mobileOnly{display:inline-block}
+  header{flex-wrap:wrap}.brand{font-size:0;margin:0}.brand i{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand"><i>M3D</i>Motion 3D</div>
+  <button id="bFile" aria-haspopup="menu">File ▾</button>
+  <button id="bUndo" title="Undo" aria-label="Undo">↶</button>
+  <button id="bRedo" title="Redo" aria-label="Redo">↷</button>
+  <div class="grp" id="tools" role="toolbar" aria-label="Tools">
+    <button data-tool="view" class="on" title="Look around">View</button>
+    <button data-tool="move" title="Move">Move</button>
+    <button data-tool="rotate" title="Rotate">Rotate</button>
+    <button data-tool="scale" title="Scale">Scale</button>
+  </div>
+  <select id="axis" aria-label="Axis">
+    <option value="free">Free</option><option value="x">X axis</option><option value="y">Y axis</option><option value="z">Z axis</option>
+  </select>
+  <button id="bPose" title="Show character bones to pose them">Pose</button>
+  <button id="bFocus" title="Frame the selected object">Focus</button>
+  <span class="sp"></span>
+  <button id="bPanel" class="mobileOnly red">Panels</button>
+</header>
+<div id="menuFile" role="menu">
+  <button data-act="new">New scene</button>
+  <button data-act="open">Open project (.m3d)…</button>
+  <button data-act="save">Save project (.m3d)</button>
+  <button data-act="import">Import model (GLB, glTF, OBJ)…</button>
+  <button data-act="img3d">Image / character sheet → 3D…</button>
+  <button data-act="png">Render still (PNG)</button>
+  <button data-act="video">Record video…</button>
+  <button data-act="glb">Export scene (GLB)</button>
+  <button data-act="console">Command console…</button>
+  <button data-act="help">How to use</button>
+</div>
+<main>
+  <section id="view">
+    <canvas id="c"></canvas>
+    <div id="hud"><span id="hudSel">Nothing selected</span><span id="hudTool">View: drag to orbit, pinch to zoom</span></div>
+    <div id="toast" role="status"></div>
+  </section>
+  <aside id="side">
+    <div class="tabs" role="tablist">
+      <button data-tab="assets" class="on">Add</button>
+      <button data-tab="scene">Scene</button>
+      <button data-tab="props">Object</button>
+      <button data-tab="world">World</button>
+    </div>
+    <div class="pane on" id="p-assets"></div>
+    <div class="pane" id="p-scene"><ul class="tree" id="tree"></ul></div>
+    <div class="pane" id="p-props"></div>
+    <div class="pane" id="p-world"></div>
+  </aside>
+</main>
+<footer>
+  <button id="bPlay" class="red" aria-label="Play">▶</button>
+  <button id="bKey" title="Keyframe the selected object (or whole pose for a character)">◆ Key</button>
+  <button id="bDelKey" title="Delete the selected object's key at this time">✕ Key</button>
+  <div class="track"><div id="ticks"></div><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline"></div>
+  <span id="time">0.00 s</span>
+  <select id="clipSel" aria-label="Animation clip"></select>
+  <label class="note" style="margin:0">Length <input type="number" id="dur" min="0.5" max="600" step="0.5" value="5"></label>
+</footer>
+</div>
+
+<input type="file" id="fImport" multiple hidden>
+<input type="file" id="fOpen" hidden>
+<input type="file" id="fImage" accept="image/*" hidden>
+<input type="file" id="fTex" accept="image/*" hidden>
+<input type="file" id="fAudio" accept="audio/*" hidden>
+
+<dialog id="dImg">
+  <h2>Image / character sheet → 3D</h2>
+  <p class="note">Upload one picture or a character sheet with front, side and back views anywhere on it. Motion 3D finds each view, builds the body from the front and side, puts the back view on the back, then rigs it.</p>
+  <div class="btns"><button class="red" id="imgPick">Choose image</button></div>
+  <canvas id="sheetPrev" hidden></canvas>
+  <div class="views" id="viewRoles"></div>
+  <div class="row"><label>Height (m)</label><input type="number" id="imgH" value="1.75" step="0.05" min="0.2" max="20"></div>
+  <div class="row"><label>Side view</label><select id="imgFace"><option value="1">Character faces right</option><option value="0">Character faces left</option></select></div>
+  <div class="row"><label>Cut-out</label><input type="range" id="imgCut" min="0.04" max="0.4" step="0.01" value="0.16"></div>
+  <div class="row"><label>Detail</label><select id="imgRes"><option value="160">Fast</option><option value="220" selected>Good</option><option value="300">High</option></select></div>
+  <label class="row"><input type="checkbox" id="imgRig" checked> Auto-rig (skeleton with jaw for lip sync)</label>
+  <div class="btns"><button id="imgCancel">Cancel</button><button class="red" id="imgGo" disabled>Generate 3D</button></div>
+</dialog>
+
+<dialog id="dVideo">
+  <h2>Record video</h2>
+  <div class="row"><label>Size</label><select id="vidSize"><option value="1024x576">16:9 · 1024×576</option><option value="576x1024">9:16 · 576×1024</option><option value="1024x1024">1:1 · 1024×1024</option><option value="1920x1080">16:9 · 1920×1080</option></select></div>
+  <div class="row"><label>FPS</label><select id="vidFps"><option>24</option><option>30</option></select></div>
+  <p class="note">Records the current animation clip from the start, through the current camera, with the voice audio if you added one.</p>
+  <div class="btns"><button id="vidCancel">Cancel</button><button class="red" id="vidGo">Record</button></div>
+</dialog>
+
+<dialog id="dConsole">
+  <h2>Command console</h2>
+  <p class="note">Paste commands (JSON) to build and animate scenes in one go. Claude can write these for you. Example:</p>
+  <textarea id="cmd" rows="10" spellcheck="false">[
+ {"add":"House","at":[0,0,-6]},
+ {"add":"Tree","at":[5,0,-3]},
+ {"character":{"name":"Tunde","shirt":"#b3141a"},"at":[0,0,0]},
+ {"pose":{"character":"Tunde","bone":"upperarm.L","r":[0,0,-70],"time":0}},
+ {"pose":{"character":"Tunde","bone":"upperarm.L","r":[0,0,40],"time":1.5}},
+ {"camera":{"target":[0,1,0],"dist":6,"yaw":25,"pitch":12}}
+]</textarea>
+  <div class="btns"><button id="cmdClose">Close</button><button class="red" id="cmdRun">Run</button></div>
+  <pre class="note" id="cmdOut" style="white-space:pre-wrap"></pre>
+</dialog>
+
+<dialog id="dHelp">
+  <h2>How to use Motion 3D</h2>
+  <div class="note" style="font-size:14px;color:#ddd">
+  <p><b>Move around:</b> one finger (or left mouse) orbits, two fingers pinch to zoom and drag to pan. Mouse wheel zooms, right mouse pans.</p>
+  <p><b>Edit:</b> tap an object to select it. Choose Move, Rotate or Scale, then drag with one finger. Pick an axis to lock the direction. Exact numbers are in the Object tab.</p>
+  <p><b>Characters:</b> add one from Add → Characters, or make one from your image. Press Pose to see the joints, tap a joint and rotate it. Press ◆ Key to save the pose at the current time, move the timeline, pose again, key again.</p>
+  <p><b>Lip sync:</b> select a character, Object tab → Lip sync → choose a voice recording. The jaw moves with the voice and the sound plays with the animation.</p>
+  <p><b>Import:</b> File → Import model. GLB is best (keeps rig, textures and animations). For .gltf select it together with its .bin and texture files. FBX files must be converted to GLB first.</p>
+  <p><b>Save:</b> your scene is kept in this browser automatically. Use File → Save project to keep a copy or move it to another device.</p>
+  </div>
+  <div class="btns"><button id="helpClose" class="red">Got it</button></div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
