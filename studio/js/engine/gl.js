@@ -17,7 +17,7 @@ void main(){
 const FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vN; in vec3 vW; in vec2 vUV; in vec4 vC; in vec4 vL;
-uniform vec4 uColor; uniform float uRough, uMetal, uCut; uniform bool uTex; uniform sampler2D uMap;
+uniform vec4 uColor; uniform float uRough, uMetal, uCut; uniform bool uTex, uFlat; uniform sampler2D uMap;
 uniform vec3 uSunDir, uSunCol, uSky, uGround, uCam, uEmit; uniform sampler2DShadow uShadow; uniform bool uShadows;
 out vec4 o;
 float shadow(){
@@ -32,6 +32,7 @@ void main(){
   vec4 base=vec4(pow(uColor.rgb,vec3(2.2)),uColor.a)*vec4(pow(vC.rgb,vec3(2.2)),vC.a);
   if(uTex){ vec4 t=texture(uMap,vUV); base*=vec4(pow(t.rgb,vec3(2.2)),t.a); }
   if(base.a<uCut) discard;
+  if(uFlat){ o=vec4(uColor.rgb,1.0); return; }
   vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
   vec3 V=normalize(uCam-vW), L=normalize(uSunDir), H=normalize(L+V);
   float d=max(dot(N,L),0.0);
@@ -125,17 +126,22 @@ export class Renderer {
   upload(g) {
     if (g.gpu) return g.gpu;
     const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    const bufs = [];
-    const attr = (loc, data, size) => {
+    const bufs = [], named = {};
+    const attr = (loc, data, size, key) => {
       if (!data) { gl.disableVertexAttribArray(loc); return; }
-      const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      const b = gl.createBuffer(); bufs.push(b); named[key] = b; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, g.dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
     };
-    attr(0, g.positions, 3); attr(1, g.normals, 3); attr(2, g.uvs, 2); attr(3, g.colors, 4); attr(4, g.joints, 4); attr(5, g.weights, 4);
+    attr(0, g.positions, 3, 'positions'); attr(1, g.normals, 3, 'normals'); attr(2, g.uvs, 2, 'uvs'); attr(3, g.colors, 4, 'colors'); attr(4, g.joints, 4, 'joints'); attr(5, g.weights, 4, 'weights');
     const ib = gl.createBuffer(); bufs.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.indices, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    g.gpu = { vao, count: g.indices.length, bufs, hasCol: !!g.colors, hasUV: !!g.uvs, skinned: !!g.joints };
+    g.gpu = { vao, count: g.indices.length, bufs, named, hasCol: !!g.colors, hasUV: !!g.uvs, skinned: !!g.joints };
     return g.gpu;
+  }
+  // push changed vertex data (sculpting) without rebuilding the mesh
+  updateGeo(g, keys = ['positions', 'normals']) {
+    if (!g.gpu) return; const gl = this.gl;
+    for (const k of keys) { const b = g.gpu.named[k]; if (!b || !g[k]) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g[k]); }
   }
   release(g) {
     if (!g.gpu) return; const gl = this.gl;
@@ -181,6 +187,7 @@ export class Renderer {
       if (u.uRough) gl.uniform1f(u.uRough, it.rough); if (u.uMetal) gl.uniform1f(u.uMetal, it.metal);
       if (u.uEmit) gl.uniform3fv(u.uEmit, it.emit || [0, 0, 0]);
       if (u.uCut) gl.uniform1f(u.uCut, it.blend ? 0.01 : 0.5);
+      if (u.uFlat) gl.uniform1i(u.uFlat, it.flat ? 1 : 0);
       if (u.uId) gl.uniform4fv(u.uId, it.idColor);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it.tex || this.white);
       gl.uniform1i(u.uTex, it.tex && g.hasUV ? 1 : 0);
@@ -188,10 +195,13 @@ export class Renderer {
       gl.uniform1i(u.uSkin, skin ? 1 : 0);
       if (skin) this.setBones(it.bones); else this.setBones(this.emptyBones);
       gl.bindVertexArray(g.vao);
-      if (!g.hasCol) gl.vertexAttrib4f(3, 1, 1, 1, 1);
+      const vcOff = !g.hasCol || it.noVC;
+      if (g.hasCol && it.noVC) gl.disableVertexAttribArray(3);
+      if (vcOff) gl.vertexAttrib4f(3, 1, 1, 1, 1);
       if (!g.skinned) { gl.vertexAttrib4f(4, 0, 0, 0, 0); gl.vertexAttrib4f(5, 1, 0, 0, 0); }
       if (!g.hasUV) gl.vertexAttrib2f(2, 0, 0);
       gl.drawElements(gl.TRIANGLES, g.count, gl.UNSIGNED_INT, 0);
+      if (g.hasCol && it.noVC) gl.enableVertexAttribArray(3);
     }
     gl.bindVertexArray(null);
   }
@@ -202,14 +212,16 @@ export class Renderer {
     const sd = M.norm(env.sunDir), R = env.shadowRadius || 18, c = env.focus || [0, 0, 0];
     const lview = M.lookAt(M.add(c, M.scl(sd, R * 2)), c, Math.abs(sd[1]) > 0.99 ? [0, 0, 1] : [0, 1, 0]);
     const lightVP = M.mul(M.ortho(-R, R, -R, R, 0.1, R * 4), lview);
-    if (env.shadows) {
+    if (env.shadows && !scene.skipShadow) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFB); gl.viewport(0, 0, this.shadowSize, this.shadowSize);
       gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
       this.drawItems(this.depth, items.filter(i => i.cast !== false), lightVP);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    const rc = scene.rect;
+    if (rc) { gl.viewport(rc.x, rc.y, rc.w, rc.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(rc.x, rc.y, rc.w, rc.h); }
+    else gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     const bg = env.background; gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.CULL_FACE);
     const lit = { lightVP, uSunDir: sd, uSunCol: env.sunCol, uSky: env.sky, uGround: env.ground, uCam: cam, shadows: env.shadows };
@@ -227,6 +239,7 @@ export class Renderer {
       this.drawItems(this.main, scene.overlay, vp, { lightVP, uSunDir: sd, uSunCol: env.sunCol, uSky: [1, 1, 1], uGround: [1, 1, 1], uCam: cam, shadows: false });
       gl.enable(gl.DEPTH_TEST);
     }
+    if (rc) gl.disable(gl.SCISSOR_TEST);
   }
   // returns id under pixel (x,y in canvas pixels) or 0
   pick(scene, x, y) {

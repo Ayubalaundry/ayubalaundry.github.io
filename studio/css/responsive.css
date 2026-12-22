@@ -1,0 +1,44 @@
+/* Motion 3D Studio — landscape-only sizing for phones and tablets, Simple / Advanced mode */
+#rotate{display:none;position:fixed;inset:0;z-index:200;background:#0c0d10;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+#rotate svg{width:64px;height:64px;color:var(--red2);animation:tilt 2s var(--ease) infinite}
+#rotate b{font-size:18px}#rotate span{color:var(--mute)}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:1024px){#rotate{display:flex}}
+
+/* Simple mode hides advanced settings */
+body.simple .adv,body.simple .adv-only{display:none!important}
+
+/* large tablets / small laptops */
+@media (max-width:1280px){
+  :root{--right-w:300px;--tools-w:116px}
+  .brand div{display:none}
+}
+/* landscape phones and small tablets */
+@media (max-width:1100px),(max-height:560px){
+  :root{--top-h:42px;--tools-w:58px;--right-w:270px;--status-h:0px;--tl-h:150px;--tl-collapsed:38px}
+  #status{display:none}
+  .brand{display:none}
+  #tools button{flex-direction:column;gap:2px;justify-content:center;padding:4px 0;font-size:9.5px;min-height:46px}
+  #tools button svg{width:20px;height:20px}
+  .proj input{width:80px}
+  .wstabs button{padding:0 7px;font-size:11.5px}
+  #tracks{grid-template-columns:110px minmax(0,1fr)}
+  .home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hcard{padding:12px;min-height:78px}.hcard span{font-size:11px}
+  #navGizmo{width:66px;height:66px}
+  #vpBtns{top:82px}
+  .floatwin{width:200px;height:150px}
+}
+@media (max-height:440px){
+  :root{--tl-h:128px}
+  #vphead{padding:3px 6px}
+  #vphead select,#vphead .mbtn,#vphead .ib{min-height:28px}
+  .outliner{max-height:30%}
+  .home-in{padding:14px 0}.home-brand h1{font-size:22px}#home h2{margin:14px 0 8px}
+  .hcard{min-height:64px}.hcard i{width:36px;height:36px}.hcard i svg{width:20px;height:20px}
+}
+@media (max-width:760px){
+  :root{--right-w:230px}
+  .menus .mbtn{padding:0 6px}
+  .proj{display:none}
+}
