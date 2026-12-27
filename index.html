@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="img/brand/favicon-48.png">
+<link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ayuba Laundry">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Ayuba Laundry Services</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -86,7 +93,7 @@ html:not(.dark) #toast{background:rgba(30,34,44,.58)}
 #cust{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
 .logo{display:flex;align-items:center;gap:9px;font:800 16px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:none;border:0;padding:0;white-space:nowrap}
-.logo i{width:30px;height:30px;border-radius:10px;background:#1e3a8a;color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px}
+.logo i{width:30px;height:30px;border-radius:10px;background:#1e3a8a;color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px}.logo img.lm{width:32px;height:32px;display:block;flex:none}html.dark .logo img.lm{background:#fff;border-radius:50%;padding:2px;box-sizing:border-box}
 .top .sp{flex:1}.pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}.pill.open{background:#e8f7ee;color:#166534}.pill.closed{background:#fdecec;color:#991b1b}
 html.dark .pill.open{background:#14361f;color:#86efac}html.dark .pill.closed{background:#3b1111;color:#fca5a5}
 @media(max-width:380px){#openPill{display:none}}
@@ -152,7 +159,7 @@ footer.ft{background:var(--soft);color:var(--mute);border-top:1px solid var(--li
 @keyframes nbounce{0%{transform:scale(1)}30%{transform:scale(1.3,.8) translateY(2px)}55%{transform:scale(.9,1.15) translateY(-4px)}80%{transform:scale(1.05,.95)}100%{transform:none}}
 </style>
 <div id="cust">
-<header class="top"><button class="logo" id="logo" aria-label="Ayuba Laundry Services"><i>A</i><span>Ayuba Laundry</span></button><span class="sp"></span><span class="pill" id="openPill">…</span>
+<header class="top"><button class="logo" id="logo" aria-label="Ayuba Laundry Services"><img class="lm" src="img/brand/logo-mark.png" alt="" width="32" height="32"><span>Ayuba Laundry</span></button><span class="sp"></span><span class="pill" id="openPill">…</span>
 <button class="acc" id="accBtn" aria-label="Account and settings"><span class="av" id="accAv"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>
 <section class="scene" id="scene" aria-label="Laundry in Kaduna"><div class="scene-st" id="sceneSt"><section class="intro"><div class="hi hide" id="hello"></div><h1 data-t="hero_t"></h1></section><div class="scene-pad"><div class="scene-fr" id="sceneFr"><div class="slides">
 <div class="slide on" data-k="0"><img src="img/kaduna-800.webp" srcset="img/kaduna-800.webp 800w, img/kaduna-1400.webp 1400w" sizes="(max-width:900px) 100vw, 1100px" alt="Laundry in Kaduna" fetchpriority="high"><canvas></canvas></div>
@@ -652,7 +659,7 @@ function checkRing(){const fresh=ORD.filter(o=>o.status==='awaiting'&&!o.seen);
  else if(!fresh.length&&ringing)stopRing()}
 function stopRing(){ringing=false;clearInterval(ringT);try{ringEl&&ringEl.pause()}catch{}$('#ring')?.classList.add('hide');document.title='Ayuba Laundry · Owner'}
 function ownerShell(){$('#own').innerHTML=`${DB.shared?'<div class="demo">TEST MODE inside Claude — bookings appear on every device signed in to your Claude account.</div>':'<div class="demo">DEMO MODE — bookings only appear in this browser.</div>'}
- <div class="ot"><span class="logo"><i>A</i>Owner</span><span class="sp"></span><button class="mode" id="oMode" aria-label="Light or dark">☾</button><button class="btn" id="listen">🔔 Turn on booking ringing</button><button class="btn ghost" id="oOut" style="color:var(--ink)">Log out</button></div>
+ <div class="ot"><span class="logo"><img class="lm" src="img/brand/logo-mark.png" alt="" width="32" height="32">Owner</span><span class="sp"></span><button class="mode" id="oMode" aria-label="Light or dark">☾</button><button class="btn" id="listen">🔔 Turn on booking ringing</button><button class="btn ghost" id="oOut" style="color:var(--ink)">Log out</button></div>
  <div class="demo warn" id="ringHint" style="font-weight:700">Tap 🔔 first — you should hear a test ring. Keep this page open, screen on, volume up.</div>
  <nav class="tabs" id="otabs"></nav><div class="ob" id="obody"></div>
  <div class="ring hide" id="ring"><div><div class="bell">🔔</div><h2 id="ringT">New booking!</h2><p id="ringS" style="font-size:18px;white-space:pre-line"></p><button class="btn" id="answer">Answer — see booking</button></div></div>`;renderOwner()}
@@ -883,5 +890,6 @@ if(typeof MODE==='undefined'||MODE!=='owner'){try{const c=LS.get('al_items_cache
   let fs=parseFloat(getComputedStyle(h).fontSize);if(h.scrollWidth>avail&&avail>0){fs=Math.max(18,Math.floor(fs*avail/h.scrollWidth*.98));h.style.setProperty('font-size',fs+'px','important')}};
  fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);new MutationObserver(fit).observe(document.querySelector('.intro h1')||document.body,{childList:true,characterData:true,subtree:true})})();
 </script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
